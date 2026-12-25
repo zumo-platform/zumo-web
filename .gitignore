@@ -43,3 +43,7 @@ next-env.d.ts
 
 # Nested duplicate scaffold (not part of this app)
 /zumo-platform/
+
+# OpenNext / SST build output
+/.open-next/
+/.sst/

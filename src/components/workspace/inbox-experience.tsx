@@ -9,10 +9,10 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { InboxFiltersBar, type InboxChannelFilter } from "@/components/workspace/inbox-filters";
 import { InboxCard } from "@/components/workspace/inbox-card";
 import { InboxEmailSheet } from "@/components/workspace/inbox-email-sheet";
 import { InboxErrorSheet } from "@/components/workspace/inbox-error-sheet";
+import { InboxFiltersBar, type InboxChannelFilter } from "@/components/workspace/inbox-filters";
 import { OrderDetailSheet } from "@/components/workspace/order-detail-sheet";
 import { WorkspacePageHeader } from "@/components/workspace/workspace-page-header";
 import { InboxBoardSkeleton } from "@/components/workspace/workspace-skeletons";
@@ -37,6 +37,7 @@ import type { DashboardOrderPatch } from "@/lib/dashboard-orders";
 import { fetchEmailSettingsViaProxy } from "@/lib/dashboard-settings";
 import { buildInboxColumns } from "@/lib/inbox-columns";
 import { loadCustomersList, loadOrdersCatalog } from "@/lib/orders-catalog-cache";
+import { shouldPollNow } from "@/lib/user-activity";
 import { useWorkspacePermissions } from "@/lib/workspace-preferences-context";
 
 const EMPTY: InboxBoard = {
@@ -205,7 +206,7 @@ export function InboxExperience() {
     let inFlight = false;
 
     const tick = async () => {
-      if (inFlight || document.hidden) return;
+      if (inFlight || !shouldPollNow()) return;
       inFlight = true;
       try {
         await refreshBoard();

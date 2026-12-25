@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname } from "next/navigation";
 
-import { fetchUnreadWhatsappCount } from "@/lib/whatsapp-unread";
+import { shouldPollNow } from "@/lib/user-activity";
 import { cn } from "@/lib/utils";
+import { fetchUnreadWhatsappCount } from "@/lib/whatsapp-unread";
 import { useWorkspacePermissions } from "@/lib/workspace-preferences-context";
 
 const POLL_MS = 5_000;
@@ -40,7 +41,7 @@ export function useWhatsappUnreadCount(): number {
     function scheduleNext() {
       window.clearTimeout(timer);
       timer = window.setTimeout(async () => {
-        if (document.hidden) {
+        if (!shouldPollNow()) {
           scheduleNext();
           return;
         }
