@@ -11,12 +11,20 @@ export type KnownCognitoErrorCode =
   | "TooManyRequestsException"
   | "LimitExceededException"
   | "InvalidParameterException"
-  | "ResourceNotFoundException";
+  | "ResourceNotFoundException"
+  | "UnexpectedLambdaException"
+  | "UserLambdaValidationException"
+  | "InvalidLambdaResponseException";
 
 export type MapCognitoErrorResult = Readonly<{
   error: string;
   message: string;
 }>;
+
+const BACKEND_WAKING: Record<MarketingLocale, string> = {
+  es: "El sistema estaba en reposo y se está iniciando. Inténtalo de nuevo en unos segundos.",
+  en: "The system was idle and is starting up. Please try again in a few seconds.",
+};
 
 const BY_CODE: Partial<Record<KnownCognitoErrorCode, Record<MarketingLocale, string>>> = {
   UserNotConfirmedException: {
@@ -59,6 +67,9 @@ const BY_CODE: Partial<Record<KnownCognitoErrorCode, Record<MarketingLocale, str
     es: "Los datos enviados no son válidos. Revisa el teléfono (formato internacional completo si lo pegaste con +) y demás campos.",
     en: "One of the signup fields could not be accepted. Double-check phone (national digits only unless you pasted full +number) and other fields.",
   },
+  UnexpectedLambdaException: BACKEND_WAKING,
+  UserLambdaValidationException: BACKEND_WAKING,
+  InvalidLambdaResponseException: BACKEND_WAKING,
   ResourceNotFoundException: {
     es: "No se encontró Cognito para esta configuración (revisa AWS_REGION y COGNITO / NEXT_PUBLIC_COGNITO client id).",
     en: "Cognito pool or client not found — check AWS_REGION and your Cognito / NEXT_PUBLIC_COGNITO client id env vars.",

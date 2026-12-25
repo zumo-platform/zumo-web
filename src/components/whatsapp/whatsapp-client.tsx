@@ -23,6 +23,7 @@ import {
 import { ErrorAlert } from "@/components/workspace/error-alert";
 import type { Conversation, Message, Order } from "@/lib/dashboard-types";
 import { loadOrdersCatalog } from "@/lib/orders-catalog-cache";
+import { shouldPollNow } from "@/lib/user-activity";
 import { useWorkspacePermissions } from "@/lib/workspace-preferences-context";
 
 const WHATSAPP_POLL_MS = 5_000;
@@ -239,7 +240,11 @@ export function WhatsappClient() {
     let timeoutId: number | undefined;
 
     const tick = () => {
-      if (inFlight || document.hidden) return;
+      if (inFlight) return;
+      if (!shouldPollNow()) {
+        scheduleNext();
+        return;
+      }
       inFlight = true;
       void Promise.all([
         fetchConversations({ silent: true }),

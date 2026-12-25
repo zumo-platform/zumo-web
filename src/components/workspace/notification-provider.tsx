@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { showNotificationAlert } from "@/components/workspace/notification-alert";
 import { fetchNotificationPrefs } from "@/lib/notifications/preferences";
 import { type NotificationItemDTO } from "@/lib/notifications/types";
+import { shouldPollNow } from "@/lib/user-activity";
 
 const POLL_MS = 15_000;
 const PREFS_REFRESH_MS = 60_000;
@@ -38,6 +39,7 @@ export function NotificationProvider({ children }: Readonly<{ children: React.Re
 
     async function poll() {
       try {
+        if (!shouldPollNow()) return;
         await refreshEnabled();
         if (!enabledRef.current) return;
 

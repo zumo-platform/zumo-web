@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { localeFromRequest } from "@/lib/auth-locale";
 import { mapCognitoError } from "@/lib/cognito-errors";
-import { signIn } from "@/lib/cognito-server";
+import { isCognitoTriggerError, signIn } from "@/lib/cognito-server";
 import { setAuthSession } from "@/lib/session";
 
 export async function POST(request: Request) {
@@ -37,7 +37,12 @@ export async function POST(request: Request) {
               locale === "es" ? "Correo o contraseña incorrectos." : "Invalid email or password.",
           }
         : mapped;
-    const status = loginMapped.error === "UserNotConfirmedException" ? 403 : 401;
+    const status =
+      loginMapped.error === "UserNotConfirmedException"
+        ? 403
+        : isCognitoTriggerError(err)
+          ? 503
+          : 401;
     return NextResponse.json(loginMapped, { status });
   }
 }
