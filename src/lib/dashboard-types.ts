@@ -121,6 +121,12 @@ export type SupplierSettings = {
 
 export type WhatsappTokenType = "system_user" | "temporary" | "none" | "unknown";
 
+export interface WhatsappConnectPayload {
+  code: string;
+  wabaId: string;
+  phoneNumberId?: string;
+}
+
 export interface WhatsappStatusResult {
   connected: boolean;
   tokenValid: boolean;

@@ -3,12 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import type { WhatsappConnectPayload } from "@/lib/dashboard-types";
+
+/** Meta reports a different event when the business keeps its number in the WhatsApp Business app. */
+const FINISH_EVENTS = new Set(["FINISH", "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING"]);
 
 type Props = {
   appId: string;
   configId: string;
   /** Called with the data needed for the backend connect call. */
-  onComplete: (payload: { code: string; wabaId: string; phoneNumberId: string }) => void;
+  onComplete: (payload: WhatsappConnectPayload) => void;
   disabled?: boolean;
 };
 
@@ -28,7 +32,7 @@ declare global {
 export function WhatsAppConnect({ appId, configId, onComplete, disabled }: Props) {
   const [sdkReady, setSdkReady] = useState(false);
   const [code, setCode] = useState<string | null>(null);
-  const [wa, setWa] = useState<{ wabaId: string; phoneNumberId: string } | null>(null);
+  const [wa, setWa] = useState<Omit<WhatsappConnectPayload, "code"> | null>(null);
 
   useEffect(() => {
     if (window.FB) {
@@ -36,7 +40,7 @@ export function WhatsAppConnect({ appId, configId, onComplete, disabled }: Props
       return;
     }
     window.fbAsyncInit = () => {
-      window.FB?.init({ appId, autoLogAppEvents: true, xfbml: false, version: "v21.0" });
+      window.FB?.init({ appId, autoLogAppEvents: true, xfbml: false, version: "v25.0" });
       setSdkReady(true);
     };
     const script = document.createElement("script");
@@ -53,10 +57,13 @@ export function WhatsAppConnect({ appId, configId, onComplete, disabled }: Props
       try {
         const data =
           typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-        if (data?.type === "WA_EMBEDDED_SIGNUP" && data?.event === "FINISH") {
+        if (data?.type === "WA_EMBEDDED_SIGNUP" && FINISH_EVENTS.has(data?.event) && data.data?.waba_id) {
           setWa({
             wabaId: String(data.data.waba_id),
-            phoneNumberId: String(data.data.phone_number_id),
+            // Absent in the WhatsApp Business app flow; the backend looks it up.
+            phoneNumberId: data.data.phone_number_id
+              ? String(data.data.phone_number_id)
+              : undefined,
           });
         }
       } catch {
@@ -69,7 +76,7 @@ export function WhatsAppConnect({ appId, configId, onComplete, disabled }: Props
 
   useEffect(() => {
     if (code && wa) {
-      onComplete({ code, wabaId: wa.wabaId, phoneNumberId: wa.phoneNumberId });
+      onComplete({ code, ...wa });
       setCode(null);
       setWa(null);
     }
@@ -85,7 +92,12 @@ export function WhatsAppConnect({ appId, configId, onComplete, disabled }: Props
         config_id: configId,
         response_type: "code",
         override_default_response_type: true,
-        extras: { feature: "whatsapp_embedded_signup", version: 3 },
+        extras: {
+          setup: {},
+          // Lets the business keep using its number in the WhatsApp Business app.
+          featureType: "whatsapp_business_app_onboarding",
+          sessionInfoVersion: "3",
+        },
       },
     );
   }, [configId]);

@@ -1,6 +1,6 @@
 import { getServerApiBaseUrl, joinApiGatewayPath } from "@/lib/api";
-import type { EmailSettings, WhatsappStatusResult } from "@/lib/dashboard-types";
 import { parseEmailSettings } from "@/lib/dashboard-settings";
+import type { EmailSettings, WhatsappConnectPayload, WhatsappStatusResult } from "@/lib/dashboard-types";
 
 export async function fetchEmailSettings(
   idToken?: string | null,
@@ -52,7 +52,7 @@ export async function fetchWhatsappStatus(
 
 export async function connectWhatsapp(
   bearerToken: string,
-  payload: { code: string; wabaId: string; phoneNumberId: string },
+  payload: WhatsappConnectPayload,
 ): Promise<{ ok: boolean; status?: string; phone?: string; detail?: string } | null> {
   const baseUrl = getServerApiBaseUrl();
   if (!baseUrl || !bearerToken) return null;
@@ -91,7 +91,7 @@ export async function disconnectWhatsapp(
 
 /** Browser / Route Handler: POST `/api/backend/dashboard/whatsapp/connect`. */
 export async function connectWhatsappViaProxy(
-  payload: { code: string; wabaId: string; phoneNumberId: string },
+  payload: WhatsappConnectPayload,
 ): Promise<{ ok: boolean; status?: string; phone?: string; detail?: string } | null> {
   try {
     const res = await fetch("/api/backend/dashboard/whatsapp/connect", {

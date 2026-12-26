@@ -12,7 +12,7 @@ import {
   connectWhatsappViaProxy,
   disconnectWhatsappViaProxy,
 } from "@/lib/dashboard-api";
-import type { WhatsappStatusResult } from "@/lib/dashboard-types";
+import type { WhatsappConnectPayload, WhatsappStatusResult } from "@/lib/dashboard-types";
 
 type Props = {
   appId: string;
@@ -31,7 +31,7 @@ export function SettingsWhatsappView({ appId, configId, initialStatus }: Props) 
   }, [router]);
 
   const handleComplete = useCallback(
-    async (payload: { code: string; wabaId: string; phoneNumberId: string }) => {
+    async (payload: WhatsappConnectPayload) => {
       setConnecting(true);
       try {
         const result = await connectWhatsappViaProxy(payload);
@@ -133,7 +133,7 @@ export function SettingsWhatsappView({ appId, configId, initialStatus }: Props) 
         <div className="space-y-4 rounded-lg border p-6">
           {!configId ? (
             <p className="text-sm text-destructive">
-              Falta NEXT_PUBLIC_WHATSAPP_ES_CONFIG_ID en el entorno del dashboard.
+              La conexión de WhatsApp desde Zumo todavía no está habilitada.
             </p>
           ) : null}
           <WhatsAppConnect
