@@ -14,6 +14,8 @@ type Props = {
   /** Called with the data needed for the backend connect call. */
   onComplete: (payload: WhatsappConnectPayload) => void;
   disabled?: boolean;
+  label?: string;
+  variant?: "default" | "outline";
 };
 
 declare global {
@@ -29,7 +31,14 @@ declare global {
   }
 }
 
-export function WhatsAppConnect({ appId, configId, onComplete, disabled }: Props) {
+export function WhatsAppConnect({
+  appId,
+  configId,
+  onComplete,
+  disabled,
+  label = "Conectar WhatsApp",
+  variant,
+}: Props) {
   const [sdkReady, setSdkReady] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const [wa, setWa] = useState<Omit<WhatsappConnectPayload, "code"> | null>(null);
@@ -103,8 +112,13 @@ export function WhatsAppConnect({ appId, configId, onComplete, disabled }: Props
   }, [configId]);
 
   return (
-    <Button onClick={launch} disabled={disabled || !sdkReady || !configId}>
-      Conectar WhatsApp
+    <Button
+      disabled={disabled || !sdkReady || !configId}
+      type="button"
+      variant={variant}
+      onClick={launch}
+    >
+      {label}
     </Button>
   );
 }

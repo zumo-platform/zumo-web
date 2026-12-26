@@ -133,6 +133,8 @@ export interface WhatsappStatusResult {
   tokenType: WhatsappTokenType;
   expiresAt: string | null;
   message: string;
+  /** The connected number as Meta displays it. */
+  phone?: string | null;
 }
 
 export interface SellerMe {
