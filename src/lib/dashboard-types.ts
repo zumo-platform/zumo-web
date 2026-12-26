@@ -121,12 +121,20 @@ export type SupplierSettings = {
 
 export type WhatsappTokenType = "system_user" | "temporary" | "none" | "unknown";
 
+export interface WhatsappConnectPayload {
+  code: string;
+  wabaId: string;
+  phoneNumberId?: string;
+}
+
 export interface WhatsappStatusResult {
   connected: boolean;
   tokenValid: boolean;
   tokenType: WhatsappTokenType;
   expiresAt: string | null;
   message: string;
+  /** The connected number as Meta displays it. */
+  phone?: string | null;
 }
 
 export interface SellerMe {

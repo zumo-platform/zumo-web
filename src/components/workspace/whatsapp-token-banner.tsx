@@ -3,10 +3,11 @@
 import { useState } from "react";
 
 import { AlertTriangle, X } from "lucide-react";
+import Link from "next/link";
 
 import type { WhatsappStatusResult } from "@/lib/dashboard-types";
 
-const META_APP_URL = "https://developers.facebook.com/apps/1449079386459388";
+const EXPIRY_WARNING_MS = 7 * 24 * 60 * 60 * 1000;
 
 function formatExpiresAt(iso: string | null): string | null {
   if (!iso) return null;
@@ -26,12 +27,20 @@ function getBannerConfig(status: WhatsappStatusResult | null): {
 } | null {
   if (!status) return null;
 
-  if (status.tokenValid) return null;
+  if (status.tokenValid) {
+    // Zumo renews the connection weeks ahead, so this close to the end the renewal is failing.
+    const msLeft = status.expiresAt ? Date.parse(status.expiresAt) - Date.now() : Number.NaN;
+    if (!(msLeft <= EXPIRY_WARNING_MS)) return null;
+    return {
+      color: "yellow",
+      text: `⚠️ La conexión de WhatsApp vence pronto (${formatExpiresAt(status.expiresAt)}). Volvé a conectarlo para no perder pedidos.`,
+    };
+  }
 
   if (!status.connected || status.tokenType === "none") {
     return {
       color: "red",
-      text: "⚠️ WhatsApp no está conectado. Configurá el token para recibir mensajes.",
+      text: "⚠️ WhatsApp no está conectado. Conectalo para recibir pedidos.",
     };
   }
 
@@ -47,8 +56,8 @@ function getBannerConfig(status: WhatsappStatusResult | null): {
     return {
       color: "red",
       text: when
-        ? `⚠️ Tu token de WhatsApp venció (${when}). Generá un token permanente en Meta y volvé a desplegar.`
-        : "⚠️ Tu token de WhatsApp venció o no es válido. Usá un token permanente (System User), actualizá .env.local y ejecutá deploy.",
+        ? `⚠️ La conexión de WhatsApp venció (${when}). Volvé a conectarlo para seguir recibiendo pedidos.`
+        : "⚠️ WhatsApp se desconectó. Volvé a conectarlo para seguir recibiendo pedidos.",
     };
   }
 
@@ -81,14 +90,12 @@ export function WhatsappTokenBanner({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <a
+        <Link
           className="whitespace-nowrap rounded border border-current px-2.5 py-1 font-medium text-xs transition-opacity hover:opacity-80"
-          href={META_APP_URL}
-          rel="noopener noreferrer"
-          target="_blank"
+          href="/settings/whatsapp"
         >
-          Configurar
-        </a>
+          Conectar
+        </Link>
         <button
           aria-label="Cerrar notificación"
           className="rounded p-0.5 transition-opacity hover:opacity-70"
