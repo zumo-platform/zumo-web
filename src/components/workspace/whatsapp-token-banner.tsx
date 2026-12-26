@@ -7,6 +7,8 @@ import Link from "next/link";
 
 import type { WhatsappStatusResult } from "@/lib/dashboard-types";
 
+const EXPIRY_WARNING_MS = 7 * 24 * 60 * 60 * 1000;
+
 function formatExpiresAt(iso: string | null): string | null {
   if (!iso) return null;
   try {
@@ -25,7 +27,15 @@ function getBannerConfig(status: WhatsappStatusResult | null): {
 } | null {
   if (!status) return null;
 
-  if (status.tokenValid) return null;
+  if (status.tokenValid) {
+    // Zumo renews the connection weeks ahead, so this close to the end the renewal is failing.
+    const msLeft = status.expiresAt ? Date.parse(status.expiresAt) - Date.now() : Number.NaN;
+    if (!(msLeft <= EXPIRY_WARNING_MS)) return null;
+    return {
+      color: "yellow",
+      text: `⚠️ La conexión de WhatsApp vence pronto (${formatExpiresAt(status.expiresAt)}). Volvé a conectarlo para no perder pedidos.`,
+    };
+  }
 
   if (!status.connected || status.tokenType === "none") {
     return {
